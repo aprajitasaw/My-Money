@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Money — Calm Finance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ─── DESIGN TOKENS ─────────────────────────────────────────── */
+:root {
+  --teal:       #2F9E9E;
+  --teal-light: #E8F5F5;
+  --teal-dark:  #1D7A7A;
+  --amber:      #F4A261;
+  --amber-light:#FEF3E8;
+  --bg:         #F2F5F7;
+  --surface:    #FFFFFF;
+  --text-1:     #1C1C1E;
+  --text-2:     #6B7280;
+  --text-3:     #9CA3AF;
+  --border:     #E5E7EB;
+  --red-soft:   #FDECEA;
+  --red:        #E05252;
+  --green-soft: #E6F4F1;
+  --green:      #2F9E6E;
+  --r-card:     14px;
+  --r-btn:      12px;
+  --r-input:    10px;
+  --shadow:     0 2px 12px rgba(0,0,0,0.06);
+  --shadow-lg:  0 8px 32px rgba(0,0,0,0.10);
+}
+
+/* ─── RESET & BASE ───────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #CDD8DF;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* ─── PHONE SHELL ────────────────────────────────────────────── */
+.phone-shell {
+  width: 390px;
+  height: 844px;
+  background: var(--bg);
+  border-radius: 48px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.28), 0 0 0 10px #1a1a1a, 0 0 0 12px #333;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Status bar */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 28px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-1);
+  flex-shrink: 0;
+}
+.status-bar .notch {
+  width: 120px; height: 28px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px;
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+}
+.status-icons { display: flex; gap: 6px; align-items: center; }
+.status-icons svg { width: 16px; height: 16px; }
+
+/* ─── SCREENS ────────────────────────────────────────────────── */
+.screen {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  animation: fadeSlide 0.28s ease;
+}
+.screen.active { display: flex; }
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── BOTTOM NAV ─────────────────────────────────────────────── */
+.bottom-nav {
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 10px 0 20px;
+  flex-shrink: 0;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--text-3);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  transition: color 0.18s;
+  border: none; background: none;
+}
+.nav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.nav-item.active { color: var(--teal); }
+.nav-item.active .nav-dot { display: block; }
+.nav-dot { display: none; width: 4px; height: 4px; border-radius: 50%; background: var(--teal); margin-top: -2px; }
+
+/* ─── SHARED COMPONENTS ──────────────────────────────────────── */
+.screen-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px 24px;
+  scroll-behavior: smooth;
+}
+.screen-body::-webkit-scrollbar { display: none; }
+
+.screen-header {
+  padding: 16px 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.screen-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: var(--text-1);
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 15px;
+  background: var(--teal);
+  color: white;
+  border: none;
+  border-radius: var(--r-btn);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.2px;
+  transition: background 0.18s, transform 0.12s;
+}
+.btn-primary:active { transform: scale(0.98); background: var(--teal-dark); }
+
+.btn-ghost {
+  background: none;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-btn);
+  padding: 13px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+  cursor: pointer;
+  width: 100%;
+  transition: border-color 0.18s, color 0.18s;
+}
+.btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tag-teal { background: var(--teal-light); color: var(--teal-dark); }
+.tag-amber { background: var(--amber-light); color: #C47D3A; }
+.tag-red { background: var(--red-soft); color: var(--red); }
+.tag-green { background: var(--green-soft); color: var(--green); }
+
+.label { font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-3); }
+.h2 { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--text-1); }
+.body-sm { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+.mono { font-variant-numeric: tabular-nums; }
+
+/* FAB */
+.fab {
+  position: absolute;
+  bottom: 88px;
+  right: 20px;
+  width: 52px; height: 52px;
+  background: var(--teal);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(47,158,158,0.45);
+  cursor: pointer;
+  border: none;
+  transition: transform 0.18s, box-shadow 0.18s;
+  z-index: 10;
+}
+.fab:active { transform: scale(0.93); }
+.fab svg { width: 22px; height: 22px; stroke: white; fill: none; stroke-width: 2.5; }
+
+/* Avatar */
+.avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal) 0%, #1D7A7A 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  color: white; font-size: 15px;
+}
+
+/* Progress bar */
+.progress-bar {
+  height: 7px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--teal) 0%, #4BC8C8 100%);
+  transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* Insight card accent */
+.insight-card {
+  border-left: 3px solid var(--teal);
+  background: var(--teal-light);
+  border-radius: 0 var(--r-card) var(--r-card) 0;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.insight-card.amber { border-left-color: var(--amber); background: var(--amber-light); }
+
+/* Category chip */
+.cat-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg);
+}
+.cat-chip.selected { border-color: var(--teal); background: var(--teal-light); color: var(--teal-dark); }
+.cat-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+/* Divider */
+.divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+/* Transaction row */
+.txn-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.txn-row:last-child { border-bottom: none; }
+.txn-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.txn-info { flex: 1; }
+.txn-name { font-size: 14px; font-weight: 500; color: var(--text-1); }
+.txn-meta { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.txn-amt { font-size: 15px; font-weight: 600; }
+.txn-amt.debit { color: var(--text-1); }
+.txn-amt.credit { color: var(--green); }
+
+/* Donut chart (CSS) */
+.donut-wrap { position: relative; width: 130px; height: 130px; flex-shrink: 0; }
+.donut-wrap svg { transform: rotate(-90deg); }
+.donut-center {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  text-align: center;
+}
+
+/* Score ring */
+.score-ring { position: relative; width: 110px; height: 110px; margin: 0 auto 8px; }
+.score-ring svg { transform: rotate(-90deg); }
+.score-number {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px; color: var(--teal);
+  line-height: 1;
+}
+
+/* Toast */
+.toast {
+  position: absolute;
+  bottom: 100px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text-1);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 100;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Modal overlay */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(2px);
+  display: none;
+  align-items: flex-end;
+  z-index: 50;
+}
+.modal-overlay.open { display: flex; }
+.modal-sheet {
+  width: 100%;
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  padding: 12px 20px 36px;
+  animation: slideUp 0.28s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 10px;
+  margin: 0 auto 20px;
+}
+
+/* Input */
+.input-wrap { margin-bottom: 14px; }
+.input-label { font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; display: block; }
+.input-field {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-input);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: var(--text-1);
+  background: var(--bg);
+  outline: none;
+  transition: border-color 0.18s;
+}
+.input-field:focus { border-color: var(--teal); background: var(--surface); }
+.amount-input { font-size: 28px; font-weight: 600; text-align: center; border: none; border-bottom: 2px solid var(--border); border-radius: 0; background: none; }
+.amount-input:focus { border-bottom-color: var(--teal); }
+
+/* Onboarding specific */
+.onboard-hero {
+  background: linear-gradient(160deg, var(--teal) 0%, #1D8A8A 60%, #156060 100%);
+  padding: 40px 24px 48px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.onboard-hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+}
+.onboard-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; left: -40px;
+  width: 240px; height: 240px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+
+/* ══════════════════════════════════════════════════════════════ */
+/*  SCREEN 0 — ONBOARDING                                        */
+/* ══════════════════════════════════════════════════════════════ */
+#screen-onboard .onboard-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 20px 24px;
+}
+#screen-onboard .step-dots {
+  display: flex; gap: 6px; margin-bottom: 28px;
+}
+#screen-onboard .step-dot {
+  height: 4px; border-radius: 10px;
+  background: var(--border); transition: all 0.3s;
+}
+#screen-onboard .step-dot.active { background: var(--teal); width: 24px; }
+#screen-onboard .step-dot:not(.active) { width: 8px; }
+
+.onboard-step { display: none; }
+.onboard-step.active { display: block; }
+
+.goal-option {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: all 0.18s;
+  background: var(--bg);
+}
+.goal-option.selected { border-color: var(--teal); background: var(--teal-light); }
+.goal-option-icon { font-size: 22px; width: 44px; height: 44px; border-radius: 12px; background: var(--surface); display: flex; align-items: center; justify-content: center; }
+.goal-option-text strong { display: block; font-size: 14px; font-weight: 600; color: var(--text-1); }
+.goal-option-text span { font-size: 12px; color: var(--text-2); }
+
+.permission-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.permission-item:last-child { border-bottom: none; }
+.perm-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--teal-light); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+
+/* ── NEW: Salary Split (Onboarding Step 1b) ── */
+.split-sliders { display: flex; flex-direction: column; gap: 14px; margin: 16px 0; }
+.split-row { display: flex; flex-direction: column; gap: 6px; }
+.split-row-top { display: flex; justify-content: space-between; align-items: center; }
+.split-label { font-size: 13px; font-weight: 500; color: var(--text-1); }
+.split-pct { font-size: 13px; font-weight: 700; color: var(--teal); }
+.split-slider {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 10px;
+  background: var(--border);
+  outline: none;
+  cursor: pointer;
+}
+.split-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--teal);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(47,158,158,0.4);
+}
+.split-weekly-preview {
+  background: var(--teal-light);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+  margin-top: 6px;
+}
+.split-weekly-preview .label { margin-bottom: 4px; }
+.split-weekly-preview strong { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--teal-dark); }
+
+/* ══════════════════════════════════════════════════════════════ */
+/*  SCREEN 1 — HOME DASHBOARD                                    */
+/* ══════════════════════════════════════════════════════════════ */
+.home-hero {
+  background: linear-gradient(160deg, var(--teal) 0%, #1D8A8A 60%, #156060 100%);
+  padding: 20px 20px 36px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.home-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+}
+.home-hero-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+.home-greeting { font-size: 13px; color: rgba(255,255,255,0.7); }
+.home-name { font-family: 'DM Serif Display', serif; font-size: 18px; color: white; margin-top: 2px; }
+.notif-btn { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; }
+.notif-btn svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 1.8; }
+
+.balance-label { font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: rgba(255,255,255,0.65); margin-bottom: 6px; }
+.balance-amount { font-family: 'DM Serif Display', serif; font-size: 40px; color: white; letter-spacing: -1px; }
+.balance-sub { display: flex; gap: 20px; margin-top: 16px; }
+.balance-sub-item { }
+.balance-sub-label { font-size: 11px; color: rgba(255,255,255,0.6); }
+.balance-sub-val { font-size: 15px; font-weight: 600; color: white; margin-top: 2px; }
+
+.money-score-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 30px;
+  padding: 7px 14px;
+  margin-top: 18px;
+  cursor: pointer;
+  border: none;
+}
+.money-score-pill span { font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500; }
+.money-score-pill strong { color: white; font-size: 14px; }
+
+.home-cards { padding: 16px 16px 0; flex: 1; overflow-y: auto; }
+.home-cards::-webkit-scrollbar { display: none; }
+
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.see-all { font-size: 12px; color: var(--teal); font-weight: 600; cursor: pointer; background: none; border: none; }
+
+.week-bar-wrap { display: flex; flex-direction: column; gap: 8px; }
+.week-bar-row { display: flex; align-items: center; gap: 10px; }
+.week-bar-label { font-size: 12px; color: var(--text-2); width: 60px; }
+.week-bar-track { flex: 1; height: 8px; background: var(--bg); border-radius: 10px; overflow: hidden; }
+.week-bar-fill { height: 100%; border-radius: 10px; }
+.week-bar-amt { font-size: 12px; font-weight: 600; color: var(--text-1); width: 48px; text-align: right; }
+
+.checkin-banner {
+  display: flex; align-items: center; gap: 14px;
+  background: linear-gradient(135deg, #FEF3E8 0%, #FDE8CC 100%);
+  border-radius: var(--r-card);
+  padding: 16px;
+  cursor: pointer;
+  border: 1px solid rgba(244,162,97,0.3);
+}
+.checkin-icon { font-size: 28px; flex-shrink: 0; }
+.checkin-text strong { font-size: 14px; font-weight: 600; color: #8B5A2B; display: block; }
+.checkin-text span { font-size: 12px; color: #A06830; }
+.checkin-arrow { margin-left: auto; color: #C47D3A; }
+
+/* ── NEW: Weekly Budget Status States ── */
+.week-state-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.week-state-start { background: var(--teal-light); color: var(--teal-dark); }
+.week-state-mid   { background: var(--amber-light); color: #C47D3A; }
+.week-state-end   { background: var(--red-soft); color: var(--red); }
+
+/* ── NEW: Contextual Nudge Banner (Home) ── */
+.nudge-banner {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--teal-light);
+  border: 1px solid rgba(47,158,158,0.25);
+  border-radius: var(--r-card);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.nudge-banner .nudge-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.nudge-banner .nudge-text { font-size: 13px; color: var(--teal-dark); line-height: 1.5; }
+.nudge-banner .nudge-dismiss {
+  margin-left: auto; color: var(--text-3); background: none; border: none;
+  cursor: pointer; font-size: 16px; flex-shrink: 0; padding: 0 0 0 4px;
+}
+
+/* ══════════════════════════════════════════════════════════════ */
+/*  SCREEN 2 — ACTIVITY                                          */
+/* ══════════════════════════════════════════════════════════════ */
+.filter-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 16px; flex-shrink: 0; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-chip {
+  padding: 7px 14px;
+  border-radius: 30px;
+  font-size: 12px; font-weight: 600;
+  border: 1.5px solid var(--border);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text-2);
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.filter-chip.active { background: var(--teal); color: white; border-color: var(--teal); }
+
+.txn-group-label { font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-3); margin: 16px 0 8px; }
+
+/* ── NEW: Duplicate Transaction Warning ── */
+.duplicate-warn {
+  background: var(--red-soft);
+  border: 1.5px solid rgba(224,82,82,0.3);
+  border-radius: var(--r-card);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 10px;
+}
+.duplicate-warn .dw-icon { font-size: 16px; }
+.duplicate-warn .dw-text { flex: 1; font-size: 12px; color: var(--red); font-weight: 500; }
+.duplicate-warn .dw-actions { display: flex; gap: 6px; }
+.duplicate-warn button {
+  padding: 5px 12px; border-radius: 8px; font-size: 11px; font-weight: 600;
+  cursor: pointer; border: none;
+}
+.dw-confirm { background: var(--red); color: white; }
+.dw-dismiss { background: transparent; color: var(--text-2); border: 1px solid var(--border) !important; }
+
+/* ══════════════════════════════════════════════════════════════ */
+/*  SCREEN 3 — GOALS                                             */
+/* ══════════════════════════════════════════════════════════════ */
+.goal-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+.goal-card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.goal-emoji { font-size: 26px; width: 48px; height: 48px; border-radius: 14px; background: var(--teal-light); display: flex; align-items: center; justify-content: center; }
+.goal-name { font-size: 16px; font-weight: 600; color: var(--text-1); }
+.goal-sub { font-size: 12px; color: var(--text-2); margin-top: 3px; }
+.goal-amounts { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.goal-saved { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--teal); }
+.goal-target { font-size: 14px; color: var(--text-2); }
+.goal-milestones { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.milestone { font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+.milestone.done { background: var(--teal-light); color: var(--teal-dark); }
+.milestone.pending { background: var(--bg); color: var(--text-3); }
+
+/* ── NEW: Empty States ── */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+}
+.empty-icon { font-size: 48px; margin-bottom: 16px; }
+.empty-title { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text-1); margin-bottom: 8px; }
+.empty-body { font-size: 14px; color: var(--text-2); line-height: 1.6; margin-bottom: 24px; }
+
+/* ── NEW: Low engagement empty state variant ── */
+.empty-state-inline {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 24px 18px;
+  text-align: center;
+  margin-bottom: 12px;
+  border: 1.5px dashed var(--border);
+}
+.empty-state-inline .ei-icon { font-size: 32px; margin-bottom: 10px; }
+.empty-state-inline .ei-title { font-size: 14px; font-weight: 600; color: var(--text-1); margin-bottom: 6px; }
+.empty-state-inline .ei-body { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+
+/* ── NEW: Monthly Progress Story ── */
+.story-card {
+  background: linear-gradient(135deg, var(--teal) 0%, #156060 100%);
+  border-radius: var(--r-card);
+  padding: 20px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.story-card::before {
+  content: '';
+  position: absolute; top: -40px; right: -40px;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+}
+.story-card .story-month { font-size: 11px; letter-spacing: 0.7px; text-transform: uppercase; color: rgba(255,255,255,0.65); margin-bottom: 8px; }
+.story-card .story-headline { font-family: 'DM Serif Display', serif; font-size: 18px; color: white; line-height: 1.3; margin-bottom: 14px; }
+.story-card .story-stats { display: flex; gap: 16px; }
+.story-card .story-stat-label { font-size: 10px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+.story-card .story-stat-val { font-size: 15px; font-weight: 700; color: white; }
+.story-share-btn {
+  margin-top: 14px;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.18);
+  border: none; border-radius: 20px;
+  padding: 7px 14px;
+  font-size: 12px; font-weight: 600; color: white;
+  cursor: pointer;
+}
+
+/* ══════════════════════════════════════════════════════════════ */
+/*  SCREEN 4 — INSIGHTS                                          */
+/* ══════════════════════════════════════════════════════════════ */
+.insight-header { background: var(--surface); padding: 20px; border-radius: var(--r-card); margin-bottom: 12px; box-shadow: var(--shadow); }
+.money-score-display { display: flex; align-items: center; gap: 20px; }
+.score-meta strong { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--text-1); display: block; }
+.score-meta p { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+
+.chart-bar-wrap { display: flex; align-items: flex-end; gap: 8px; height: 80px; padding: 0 4px; }
+.chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.chart-bar { width: 100%; border-radius: 6px 6px 0 0; transition: height 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+.chart-bar-day { font-size: 10px; color: var(--text-3); font-weight: 600; }
+
+.cat-breakdown { display: flex; flex-direction: column; gap: 12px; }
+.cat-row { display: flex; align-items: center; gap: 10px; }
+.cat-row-icon { font-size: 16px; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.cat-row-info { flex: 1; }
+.cat-row-name { font-size: 13px; font-weight: 500; color: var(--text-1); margin-bottom: 4px; }
+.cat-row-bar { height: 5px; background: var(--bg); border-radius: 10px; overflow: hidden; }
+.cat-row-fill { height: 100%; border-radius: 10px; }
+.cat-row-amt { font-size: 13px; font-weight: 600; color: var(--text-1); text-align: right; min-width: 56px; }
+
+/* ══════════════════════════════════════════════════════════════ */
+/*  SCREEN 5 — ADD EXPENSE MODAL                                 */
+/* ══════════════════════════════════════════════════════════════ */
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+
+/* ── NEW: Pre-Spend Impact Preview ── */
+.spend-impact {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 10px 0 16px;
+  display: none;
+}
+.spend-impact.show { display: block; }
+.spend-impact-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.spend-impact-row:last-child { margin-bottom: 0; }
+.spend-impact-label { font-size: 12px; color: var(--text-2); }
+.spend-impact-val { font-size: 13px; font-weight: 600; }
+.spend-impact-val.safe { color: var(--green); }
+.spend-impact-val.caution { color: var(--amber); }
+.spend-impact-val.over { color: var(--red); }
+.spend-impact-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+/* ══════════════════════════════════════════════════════════════ */
+/*  SCREEN 6 — WEEKLY CHECK-IN                                   */
+/* ══════════════════════════════════════════════════════════════ */
+.checkin-flow { flex: 1; padding: 24px 20px; display: flex; flex-direction: column; }
+.checkin-progress { display: flex; gap: 6px; margin-bottom: 32px; }
+.checkin-prog-bar { flex: 1; height: 3px; border-radius: 10px; background: var(--border); transition: background 0.3s; }
+.checkin-prog-bar.done { background: var(--teal); }
+
+.emoji-options { display: flex; justify-content: space-between; gap: 8px; margin: 20px 0 28px; }
+.emoji-opt {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 4px;
+  border-radius: 12px; border: 1.5px solid var(--border);
+  cursor: pointer; font-size: 24px;
+  background: var(--bg);
+  transition: all 0.18s;
+}
+.emoji-opt span { font-size: 10px; font-weight: 600; color: var(--text-2); }
+.emoji-opt.selected { border-color: var(--teal); background: var(--teal-light); }
+
+.suggestion-card {
+  background: var(--teal-light);
+  border-radius: 14px;
+  padding: 20px;
+  border: 1px solid rgba(47,158,158,0.2);
+}
+.suggestion-card .s-icon { font-size: 32px; margin-bottom: 12px; }
+.suggestion-card strong { font-size: 16px; font-weight: 600; color: var(--teal-dark); display: block; margin-bottom: 8px; }
+.suggestion-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+
+/* ── NEW: Check-in Insufficient Data State ── */
+.checkin-no-data {
+  text-align: center; padding: 20px 0;
+}
+.checkin-no-data .cnd-icon { font-size: 40px; margin-bottom: 12px; }
+.checkin-no-data .cnd-title { font-family: 'DM Serif Display', serif; font-size: 16px; color: var(--text-1); margin-bottom: 8px; }
+.checkin-no-data .cnd-body { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+
+/* App Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.app-header-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  color: var(--teal);
+  letter-spacing: -0.3px;
+}
+.app-header-logo span { color: var(--text-1); }
+.app-header-profile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.app-header-name { font-size: 13px; font-weight: 500; color: var(--text-2); line-height: 1; }
+.app-header-sub { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+.header-avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal) 0%, #1D7A7A 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  color: white; font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════ */
+/*  NEW: SCREEN 7 — SPEND SIMULATOR                             */
+/* ══════════════════════════════════════════════════════════════ */
+.simulator-hero {
+  background: linear-gradient(160deg, #1D7A7A 0%, #156060 100%);
+  padding: 24px 20px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.simulator-hero::before {
+  content: ''; position: absolute; top: -30px; right: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+}
+.simulator-hero .sim-label { font-size: 11px; letter-spacing: 0.7px; text-transform: uppercase; color: rgba(255,255,255,0.65); margin-bottom: 8px; }
+.simulator-hero .sim-question { font-family: 'DM Serif Display', serif; font-size: 20px; color: white; line-height: 1.3; margin-bottom: 16px; }
+.sim-amount-row { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.12); border-radius: 12px; padding: 12px 16px; }
+.sim-rupee { font-size: 22px; font-weight: 700; color: white; }
+.sim-input {
+  flex: 1; background: none; border: none; outline: none;
+  font-family: 'DM Sans', sans-serif; font-size: 28px; font-weight: 700;
+  color: white; width: 100%;
+}
+.sim-input::placeholder { color: rgba(255,255,255,0.4); }
+
+.sim-body { flex: 1; overflow-y: auto; padding: 16px; }
+.sim-body::-webkit-scrollbar { display: none; }
+
+.sim-result-card {
+  border-radius: var(--r-card);
+  padding: 18px;
+  margin-bottom: 12px;
+  transition: all 0.3s;
+}
+.sim-result-card.safe { background: var(--green-soft); border: 1px solid rgba(47,158,110,0.3); }
+.sim-result-card.caution { background: var(--amber-light); border: 1px solid rgba(244,162,97,0.3); }
+.sim-result-card.over { background: var(--red-soft); border: 1px solid rgba(224,82,82,0.3); }
+
+.sim-status-icon { font-size: 28px; margin-bottom: 8px; }
+.sim-status-title { font-family: 'DM Serif Display', serif; font-size: 16px; margin-bottom: 6px; }
+.sim-result-card.safe .sim-status-title { color: var(--green); }
+.sim-result-card.caution .sim-status-title { color: #C47D3A; }
+.sim-result-card.over .sim-status-title { color: var(--red); }
+.sim-status-body { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+
+.sim-breakdown-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+.sim-breakdown-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.sim-breakdown-row:last-child { border-bottom: none; }
+.sim-breakdown-label { font-size: 13px; color: var(--text-2); }
+.sim-breakdown-val { font-size: 14px; font-weight: 600; color: var(--text-1); }
+.sim-breakdown-val.highlight { color: var(--teal); }
+
+.sim-cat-warning {
+  background: var(--amber-light);
+  border-radius: 10px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+}
+.sim-cat-warning .scw-icon { font-size: 18px; }
+.sim-cat-warning .scw-text { font-size: 12px; color: #8B5A2B; font-weight: 500; }
+
+.sim-add-btn {
+  margin-top: 4px;
+}
+
+/* ══════════════════════════════════════════════════════════════ */
+/*  NEW: SCREEN 8 — ERROR / OFFLINE STATE                        */
+/* ══════════════════════════════════════════════════════════════ */
+.error-screen {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 32px 24px; text-align: center;
+}
+.error-screen .err-icon { font-size: 52px; margin-bottom: 16px; }
+.error-screen .err-title { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text-1); margin-bottom: 8px; }
+.error-screen .err-body { font-size: 14px; color: var(--text-2); line-height: 1.6; margin-bottom: 28px; }
+.error-screen .err-retry { margin-bottom: 10px; }
+.error-screen .err-manual { }
+
+/* ══════════════════════════════════════════════════════════════ */
+/*  NEW: SKELETON LOADER STATES                                  */
+/* ══════════════════════════════════════════════════════════════ */
+@keyframes shimmer {
+  0% { background-position: -468px 0; }
+  100% { background-position: 468px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 50%, #E5E7EB 75%);
+  background-size: 936px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: 8px;
+}
+.skeleton-line { height: 12px; margin-bottom: 8px; }
+.skeleton-line.wide { width: 100%; }
+.skeleton-line.mid { width: 70%; }
+.skeleton-line.short { width: 40%; }
+.skeleton-block { border-radius: var(--r-card); padding: 18px; background: var(--surface); margin-bottom: 12px; }
+.skeleton-avatar { width: 34px; height: 34px; border-radius: 50%; }
+.skeleton-amount { height: 36px; width: 60%; border-radius: 8px; }
+.skeleton-bar { height: 8px; border-radius: 10px; }
+
+/* ══════════════════════════════════════════════════════════════ */
+/*  NEW: SALARY SPLIT SCREEN (standalone after onboarding)       */
+/* ══════════════════════════════════════════════════════════════ */
+.split-screen-body { flex: 1; overflow-y: auto; padding: 20px 16px 24px; }
+.split-screen-body::-webkit-scrollbar { display: none; }
+
+.split-summary-row {
+  display: flex; justify-content: space-between;
+  background: var(--surface); border-radius: var(--r-card);
+  padding: 14px 16px; margin-bottom: 8px;
+  box-shadow: var(--shadow);
+}
+.split-summary-item { text-align: center; }
+.split-summary-emoji { font-size: 18px; margin-bottom: 4px; }
+.split-summary-label { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+.split-summary-val { font-size: 15px; font-weight: 700; color: var(--text-1); }
+.split-summary-pct { font-size: 11px; color: var(--text-3); }
+
+/* ══════════════════════════════════════════════════════════════ */
+/*  PERMISSION DENIED STATE                                      */
+/* ══════════════════════════════════════════════════════════════ */
+.perm-denied-banner {
+  background: var(--red-soft);
+  border: 1.5px solid rgba(224,82,82,0.25);
+  border-radius: var(--r-card);
+  padding: 14px 16px;
+  display: flex; align-items: flex-start; gap: 12px;
+  margin-bottom: 12px;
+}
+.perm-denied-banner .pdb-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.perm-denied-banner .pdb-content { flex: 1; }
+.perm-denied-banner .pdb-title { font-size: 13px; font-weight: 600; color: var(--red); margin-bottom: 3px; }
+.perm-denied-banner .pdb-body { font-size: 12px; color: var(--text-2); line-height: 1.4; }
+.perm-denied-banner .pdb-action { font-size: 12px; font-weight: 600; color: var(--teal); cursor: pointer; margin-top: 6px; display: block; background: none; border: none; text-align: left; padding: 0; }
+
+/* Time-of-week state label on home */
+.time-state-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.time-state-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.time-state-dot.start { background: var(--teal); }
+.time-state-dot.mid   { background: var(--amber); }
+.time-state-dot.end   { background: var(--red); }
+.time-state-text { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.time-state-text strong { color: var(--text-1); }
+
+</style>
+</head>
+<body>
+
+<!-- ─── PHONE SHELL ─────────────────────────────────────────── -->
+<div class="phone-shell">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="notch"></div>
+    <span>9:41</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 24 24"><path d="M1 6l7 7 4-4 11 11" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="1" y="6" width="4" height="12" rx="1"/><rect x="7" y="4" width="4" height="14" rx="1"/><rect x="13" y="2" width="4" height="16" rx="1"/><rect x="19" y="1" width="4" height="17" rx="1" opacity=".3"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="7" width="18" height="11" rx="2"/><path d="M22 11v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4" y="9" width="12" height="7" rx="1" fill="var(--teal)"/></svg>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  SCREEN 0: ONBOARDING                         -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-onboard" class="screen active">
+    <div class="onboard-hero">
+      <div style="position:relative;z-index:1">
+        <div style="font-size:32px;margin-bottom:14px">🌿</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:26px;color:white;line-height:1.2;margin-bottom:10px">Your money,<br>finally calm.</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.7);line-height:1.6">Less stress. More clarity.<br>Built for how you actually spend.</div>
+      </div>
+    </div>
+
+    <div class="onboard-body">
+      <!-- Step dots -->
+      <div class="step-dots" id="stepDots">
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+
+      <!-- Step 1: Income -->
+      <div class="onboard-step active" id="step1">
+        <div style="margin-bottom:20px">
+          <div class="h2" style="margin-bottom:6px">What's your monthly income?</div>
+          <div class="body-sm">We'll use this to personalize your experience.</div>
+        </div>
+        <div class="input-wrap">
+          <div style="position:relative">
+            <div style="position:absolute;top:50%;left:14px;transform:translateY(-50%);font-size:18px;font-weight:600;color:var(--text-2)">₹</div>
+            <input class="input-field" type="number" placeholder="35,000" style="padding-left:32px;font-size:18px;font-weight:600" id="incomeInput" oninput="updateSplitPreview()">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px">
+          <button class="tag tag-teal" onclick="setIncome(25000)">₹25K</button>
+          <button class="tag tag-teal" onclick="setIncome(35000)">₹35K</button>
+          <button class="tag tag-teal" onclick="setIncome(50000)">₹50K</button>
+          <button class="tag tag-teal" onclick="setIncome(75000)">₹75K</button>
+        </div>
+        <button class="btn-primary" onclick="nextStep(2)">Continue</button>
+      </div>
+
+      <!-- Step 2: Salary Split (NEW) -->
+      <div class="onboard-step" id="step2">
+        <div style="margin-bottom:16px">
+          <div class="h2" style="margin-bottom:6px">How do you want to split it?</div>
+          <div class="body-sm">Drag to adjust — you can change this anytime.</div>
+        </div>
+
+        <div class="split-sliders">
+          <div class="split-row">
+            <div class="split-row-top">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:16px">🏠</span>
+                <span class="split-label">Needs</span>
+              </div>
+              <span class="split-pct" id="needs-pct">50%</span>
+            </div>
+            <input type="range" class="split-slider" min="20" max="80" value="50" id="slider-needs" oninput="syncSliders('needs')">
+          </div>
+          <div class="split-row">
+            <div class="split-row-top">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:16px">☕</span>
+                <span class="split-label">Wants</span>
+              </div>
+              <span class="split-pct" id="wants-pct">30%</span>
+            </div>
+            <input type="range" class="split-slider" min="10" max="60" value="30" id="slider-wants" oninput="syncSliders('wants')">
+          </div>
+          <div class="split-row">
+            <div class="split-row-top">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:16px">🏦</span>
+                <span class="split-label">Savings</span>
+              </div>
+              <span class="split-pct" id="savings-pct">20%</span>
+            </div>
+            <input type="range" class="split-slider" min="5" max="50" value="20" id="slider-savings" oninput="syncSliders('savings')">
+          </div>
+        </div>
+
+        <div class="split-weekly-preview">
+          <div class="label" style="margin-bottom:4px">Your weekly spending budget</div>
+          <strong id="weekly-budget-preview">₹2,019</strong>
+          <div style="font-size:11px;color:var(--text-2);margin-top:4px">Based on ₹35,000 income · wants portion ÷ 4.3</div>
+        </div>
+
+        <div style="margin-top:16px">
+          <button class="btn-primary" onclick="nextStep(3)">Looks good →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Goal -->
+      <div class="onboard-step" id="step3">
+        <div style="margin-bottom:20px">
+          <div class="h2" style="margin-bottom:6px">What's your main goal?</div>
+          <div class="body-sm">Pick one — you can change this anytime.</div>
+        </div>
+        <div class="goal-option selected" onclick="selectGoal(this)">
+          <div class="goal-option-icon">🎯</div>
+          <div class="goal-option-text">
+            <strong>Track my spending</strong>
+            <span>Understand where money goes</span>
+          </div>
+        </div>
+        <div class="goal-option" onclick="selectGoal(this)">
+          <div class="goal-option-icon">💰</div>
+          <div class="goal-option-text">
+            <strong>Save consistently</strong>
+            <span>Build habits that stick</span>
+          </div>
+        </div>
+        <div class="goal-option" onclick="selectGoal(this)">
+          <div class="goal-option-icon">🧘</div>
+          <div class="goal-option-text">
+            <strong>Control my spending</strong>
+            <span>Stop overspending impulsively</span>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <button class="btn-primary" onclick="nextStep(4)">Continue</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Permissions -->
+      <div class="onboard-step" id="step4">
+        <div style="margin-bottom:20px">
+          <div class="h2" style="margin-bottom:6px">We read, we don't share.</div>
+          <div class="body-sm">My Money needs a couple of permissions to track your spending automatically.</div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="permission-item">
+            <div class="perm-icon">💬</div>
+            <div>
+              <strong style="font-size:13px;font-weight:600;color:var(--text-1);display:block">SMS Access</strong>
+              <div class="body-sm" style="font-size:12px">We only read bank transaction messages. Nothing else.</div>
+            </div>
+          </div>
+          <div class="permission-item">
+            <div class="perm-icon">🔔</div>
+            <div>
+              <strong style="font-size:13px;font-weight:600;color:var(--text-1);display:block">Notifications</strong>
+              <div class="body-sm" style="font-size:12px">Weekly check-in reminders and gentle nudges.</div>
+            </div>
+          </div>
+          <div class="permission-item">
+            <div class="perm-icon">🔒</div>
+            <div>
+              <strong style="font-size:13px;font-weight:600;color:var(--text-1);display:block">Your data stays private</strong>
+              <div class="body-sm" style="font-size:12px">We never sell or share your financial data.</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="showScreen('home')">Allow & Get Started</button>
+        <button class="btn-ghost" style="margin-top:10px" onclick="showScreen('perm-denied')">Set up manually (no SMS)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  SCREEN: PERMISSION DENIED / MANUAL SETUP     -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-perm-denied" class="screen">
+    <div class="screen-header">
+      <button onclick="showScreen('onboard')" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-2)">←</button>
+      <div class="screen-title" style="font-size:18px">Manual Setup</div>
+      <div style="width:24px"></div>
+    </div>
+    <div style="padding:20px 16px;flex:1;overflow-y:auto">
+      <div class="perm-denied-banner">
+        <div class="pdb-icon">⚠️</div>
+        <div class="pdb-content">
+          <div class="pdb-title">SMS permission not granted</div>
+          <div class="pdb-body">Auto-tracking is off. You'll need to add expenses manually. You can enable SMS access later in settings.</div>
+          <button class="pdb-action" onclick="showScreen('home')">Enable later in Settings →</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <div style="font-size:14px;font-weight:600;color:var(--text-1);margin-bottom:8px">What to expect in manual mode:</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:28px;height:28px;border-radius:8px;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">➕</div>
+            <div style="font-size:13px;color:var(--text-2)">Tap <strong style="color:var(--text-1)">+</strong> to log expenses as you spend</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:28px;height:28px;border-radius:8px;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">📊</div>
+            <div style="font-size:13px;color:var(--text-2)">Insights improve the more you log</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:28px;height:28px;border-radius:8px;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">✅</div>
+            <div style="font-size:13px;color:var(--text-2)">Weekly check-in still works fully</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="showScreen('home')">Start with manual tracking</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  SCREEN 1: HOME DASHBOARD                     -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-home" class="screen">
+    <!-- App Header -->
+    <div class="app-header">
+      <div class="app-header-logo">My <span>Money</span></div>
+      <div class="app-header-profile">
+        <div style="text-align:right">
+          <div class="app-header-name">Rohan Sharma</div>
+          <div class="app-header-sub">Junior Marketing Exec</div>
+        </div>
+        <div class="header-avatar">R</div>
+      </div>
+    </div>
+
+    <!-- NEW: Time-of-week state bar -->
+    <div class="time-state-row">
+      <div class="time-state-dot mid"></div>
+      <div class="time-state-text">Mid-week · <strong>Wednesday</strong> — You've used 37% of your weekly budget</div>
+    </div>
+
+    <!-- Hero -->
+    <div class="home-hero">
+      <div class="balance-label">Available Balance</div>
+      <div class="balance-amount">₹14,820</div>
+
+      <div class="balance-sub">
+        <div class="balance-sub-item">
+          <div class="balance-sub-label">Monthly Income</div>
+          <div class="balance-sub-val">₹35,000</div>
+        </div>
+        <div style="width:1px;background:rgba(255,255,255,0.2)"></div>
+        <div class="balance-sub-item">
+          <div class="balance-sub-label">Spent This Month</div>
+          <div class="balance-sub-val">₹20,180</div>
+        </div>
+      </div>
+
+      <button class="money-score-pill" onclick="showScreen('insights')">
+        <span>Money Score</span>
+        <strong>72</strong>
+        <span>/ 100 →</span>
+      </button>
+    </div>
+
+    <!-- Cards -->
+    <div class="home-cards">
+
+      <!-- NEW: Contextual Nudge -->
+      <div class="nudge-banner" id="nudge-home">
+        <div class="nudge-icon">💡</div>
+        <div class="nudge-text">You usually overspend on <strong>weekends</strong>. Friday is 2 days away — you have ₹5,550 left this week.</div>
+        <button class="nudge-dismiss" onclick="dismissNudge()">×</button>
+      </div>
+
+      <!-- Key Insight -->
+      <div class="insight-card amber" onclick="showScreen('insights')" style="cursor:pointer">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#C47D3A;margin-bottom:4px">This Week's Insight</div>
+        <div style="font-size:14px;font-weight:500;color:#8B5A2B">You spent 28% more on <strong>Food & Dining</strong> compared to last week.</div>
+        <div style="font-size:11px;color:#A06830;margin-top:6px">Tap to see breakdown →</div>
+      </div>
+
+      <!-- Weekly Budget -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="label" style="margin-bottom:4px">Weekly Budget</div>
+            <div style="font-size:13px;color:var(--text-2)">₹3,200 of ₹8,750 used</div>
+          </div>
+          <div class="tag tag-green">On Track</div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:37%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px">
+          <div style="font-size:11px;color:var(--text-3)">4 days left this week</div>
+          <div style="font-size:11px;font-weight:600;color:var(--teal)">₹5,550 remaining</div>
+        </div>
+      </div>
+
+      <!-- Spending by Category -->
+      <div class="card">
+        <div class="section-header">
+          <div class="label">This Month</div>
+          <button class="see-all" onclick="showScreen('activity')">See all</button>
+        </div>
+        <div class="week-bar-wrap">
+          <div class="week-bar-row">
+            <div class="week-bar-label">🍔 Food</div>
+            <div class="week-bar-track">
+              <div class="week-bar-fill" style="width:78%;background:var(--amber)"></div>
+            </div>
+            <div class="week-bar-amt">₹7,800</div>
+          </div>
+          <div class="week-bar-row">
+            <div class="week-bar-label">🚌 Travel</div>
+            <div class="week-bar-track">
+              <div class="week-bar-fill" style="width:45%;background:var(--teal)"></div>
+            </div>
+            <div class="week-bar-amt">₹4,500</div>
+          </div>
+          <div class="week-bar-row">
+            <div class="week-bar-label">🛍 Shopping</div>
+            <div class="week-bar-track">
+              <div class="week-bar-fill" style="width:38%;background:#A78BFA"></div>
+            </div>
+            <div class="week-bar-amt">₹3,800</div>
+          </div>
+          <div class="week-bar-row">
+            <div class="week-bar-label">📱 Subs</div>
+            <div class="week-bar-track">
+              <div class="week-bar-fill" style="width:20%;background:#60A5FA"></div>
+            </div>
+            <div class="week-bar-amt">₹1,980</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="card">
+        <div class="section-header">
+          <div class="label">Recent</div>
+          <button class="see-all" onclick="showScreen('activity')">See all</button>
+        </div>
+        <div class="txn-row">
+          <div class="txn-icon" style="background:#FEF3E8">🍕</div>
+          <div class="txn-info">
+            <div class="txn-name">Swiggy</div>
+            <div class="txn-meta">Food · Today, 1:30 PM</div>
+          </div>
+          <div class="txn-amt debit">− ₹349</div>
+        </div>
+        <div class="txn-row">
+          <div class="txn-icon" style="background:#EEF2FF">🚌</div>
+          <div class="txn-info">
+            <div class="txn-name">Ola Ride</div>
+            <div class="txn-meta">Travel · Today, 9:15 AM</div>
+          </div>
+          <div class="txn-amt debit">− ₹180</div>
+        </div>
+        <div class="txn-row">
+          <div class="txn-icon" style="background:var(--green-soft)">💼</div>
+          <div class="txn-info">
+            <div class="txn-name">Salary Credit</div>
+            <div class="txn-meta">Income · Apr 1</div>
+          </div>
+          <div class="txn-amt credit">+ ₹35,000</div>
+        </div>
+      </div>
+
+      <!-- Weekly Check-in Banner -->
+      <div class="checkin-banner" onclick="showScreen('checkin')">
+        <div class="checkin-icon">📋</div>
+        <div class="checkin-text">
+          <strong>Weekly reflection ready</strong>
+          <span>Takes less than 10 seconds</span>
+        </div>
+        <div class="checkin-arrow">→</div>
+      </div>
+
+      <div style="height:16px"></div>
+    </div>
+
+    <!-- FAB -->
+    <button class="fab" onclick="openAddExpense()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="switchTab(this,'home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+        <div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="switchTab(this,'activity')">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Activity</span>
+        <div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="switchTab(this,'goals')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Goals</span>
+        <div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="switchTab(this,'insights')">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Insights</span>
+        <div class="nav-dot"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  SCREEN 2: ACTIVITY                           -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-activity" class="screen">
+    <div class="app-header">
+      <div class="app-header-logo">My <span>Money</span></div>
+      <div class="app-header-profile">
+        <div style="text-align:right">
+          <div class="app-header-name">Rohan Sharma</div>
+          <div class="app-header-sub">Junior Marketing Exec</div>
+        </div>
+        <div class="header-avatar">R</div>
+      </div>
+    </div>
+
+    <!-- Summary card -->
+    <div style="padding:0 16px 12px;flex-shrink:0">
+      <div class="card" style="background:linear-gradient(135deg,var(--teal) 0%,#1D8A8A 100%);margin-bottom:0">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div style="font-size:11px;letter-spacing:0.7px;text-transform:uppercase;color:rgba(255,255,255,0.65);margin-bottom:4px">Total Spent · April</div>
+            <div style="font-family:'DM Serif Display',serif;font-size:28px;color:white">₹20,180</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:4px">↑ 12% vs last month</div>
+          </div>
+          <div class="tag" style="background:rgba(255,255,255,0.2);color:white;font-size:11px">Apr 2025</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter row -->
+    <div class="filter-row">
+      <div class="filter-chip active">All</div>
+      <div class="filter-chip">Food</div>
+      <div class="filter-chip">Travel</div>
+      <div class="filter-chip">Shopping</div>
+      <div class="filter-chip">Subscriptions</div>
+      <div class="filter-chip">Others</div>
+    </div>
+
+    <div class="screen-body" style="padding-top:0">
+
+      <!-- NEW: Duplicate detection warning -->
+      <div class="duplicate-warn" id="dup-warn">
+        <div class="dw-icon">🔁</div>
+        <div class="dw-text">Similar transaction detected — ₹349 on Swiggy (already logged today)</div>
+        <div class="dw-actions">
+          <button class="dw-confirm" onclick="dismissDuplicate()">Keep</button>
+          <button class="dw-dismiss" onclick="dismissDuplicate()">Remove</button>
+        </div>
+      </div>
+
+      <div class="txn-group-label">Today · Apr 5</div>
+      <div class="card" style="padding:4px 14px">
+        <div class="txn-row">
+          <div class="txn-icon" style="background:#FEF3E8">🍕</div>
+          <div class="txn-info">
+            <div class="txn-name">Swiggy</div>
+            <div class="txn-meta">Food · 1:30 PM · Auto-detected</div>
+          </div>
+          <div class="txn-amt debit">− ₹349</div>
+        </div>
+        <div class="txn-row">
+          <div class="txn-icon" style="background:#EEF2FF">🚌</div>
+          <div class="txn-info">
+            <div class="txn-name">Ola Ride</div>
+            <div class="txn-meta">Travel · 9:15 AM · Auto-detected</div>
+          </div>
+          <div class="txn-amt debit">− ₹180</div>
+        </div>
+      </div>
+
+      <div class="txn-group-label">Yesterday · Apr 4</div>
+      <div class="card" style="padding:4px 14px">
+        <div class="txn-row">
+          <div class="txn-icon" style="background:#F0FDF4">🛒</div>
+          <div class="txn-info">
+            <div class="txn-name">DMart</div>
+            <div class="txn-meta">Shopping · 7:00 PM</div>
+          </div>
+          <div class="txn-amt debit">− ₹1,240</div>
+        </div>
+        <div class="txn-row">
+          <div class="txn-icon" style="background:#FEF3E8">☕</div>
+          <div class="txn-info">
+            <div class="txn-name">Blue Tokai Coffee</div>
+            <div class="txn-meta">Food · 10:30 AM</div>
+          </div>
+          <div class="txn-amt debit">− ₹280</div>
+        </div>
+        <div class="txn-row">
+          <div class="txn-icon" style="background:#EEF2FF">📱</div>
+          <div class="txn-info">
+            <div class="txn-name">Netflix</div>
+            <div class="txn-meta">Subscription · 12:00 AM · Auto</div>
+          </div>
+          <div class="txn-amt debit">− ₹499</div>
+        </div>
+      </div>
+
+      <div class="txn-group-label">Apr 3, Thursday</div>
+      <div class="card" style="padding:4px 14px">
+        <div class="txn-row">
+          <div class="txn-icon" style="background:#FEF3E8">🍔</div>
+          <div class="txn-info">
+            <div class="txn-name">Zomato</div>
+            <div class="txn-meta">Food · 8:30 PM</div>
+          </div>
+          <div class="txn-amt debit">− ₹425</div>
+        </div>
+        <div class="txn-row">
+          <div class="txn-icon" style="background:#EEF2FF">⛽</div>
+          <div class="txn-info">
+            <div class="txn-name">HP Petrol Pump</div>
+            <div class="txn-meta">Transport · 6:00 PM</div>
+          </div>
+          <div class="txn-amt debit">− ₹800</div>
+        </div>
+      </div>
+
+      <!-- Auto-detected pending -->
+      <div class="card" style="border:1.5px solid var(--amber);background:var(--amber-light)">
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#C47D3A;margin-bottom:10px">🔔 Review Detected Transaction</div>
+        <div class="txn-row" style="border:none;padding:0">
+          <div class="txn-icon" style="background:white">🛍</div>
+          <div class="txn-info">
+            <div class="txn-name">Amazon</div>
+            <div class="txn-meta">Category: Shopping? · Apr 2</div>
+          </div>
+          <div class="txn-amt debit">− ₹1,899</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn-primary" style="font-size:13px;padding:10px" onclick="showToast('Transaction confirmed ✓')">Confirm</button>
+          <button class="btn-ghost" style="font-size:13px;padding:10px" onclick="openAddExpense()">Edit</button>
+        </div>
+      </div>
+
+      <!-- NEW: Empty state for low engagement / no data scenario (shown via toggle) -->
+      <div id="activity-empty" style="display:none">
+        <div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <div class="empty-title">No transactions yet</div>
+          <div class="empty-body">Add your first expense to start tracking. The more you log, the better your insights get.</div>
+          <button class="btn-primary" onclick="openAddExpense()">Add your first expense</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="fab" onclick="openAddExpense()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="switchTab(this,'home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item active" onclick="switchTab(this,'activity')">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Activity</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="switchTab(this,'goals')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Goals</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="switchTab(this,'insights')">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Insights</span><div class="nav-dot"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  SCREEN 3: GOALS                              -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-goals" class="screen">
+    <div class="app-header">
+      <div class="app-header-logo">My <span>Money</span></div>
+      <div class="app-header-profile">
+        <div style="text-align:right">
+          <div class="app-header-name">Rohan Sharma</div>
+          <div class="app-header-sub">Junior Marketing Exec</div>
+        </div>
+        <div class="header-avatar">R</div>
+      </div>
+    </div>
+
+    <div class="screen-body" style="padding-top:12px">
+
+      <!-- Goal 1 -->
+      <div class="goal-card">
+        <div class="goal-card-top">
+          <div class="goal-emoji">✈️</div>
+          <div>
+            <div class="goal-name">Goa Trip</div>
+            <div class="goal-sub">Target: May 15 · 40 days left</div>
+          </div>
+        </div>
+        <div class="goal-amounts">
+          <div>
+            <div class="label" style="margin-bottom:3px">Saved</div>
+            <div class="goal-saved">₹12,000</div>
+          </div>
+          <div style="text-align:right">
+            <div class="label" style="margin-bottom:3px">Target</div>
+            <div style="font-family:'DM Serif Display',serif;font-size:20px;color:var(--text-2)">₹30,000</div>
+          </div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:40%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px">
+          <div style="font-size:12px;color:var(--text-2)">40% complete</div>
+          <div style="font-size:12px;font-weight:600;color:var(--teal)">₹18,000 to go</div>
+        </div>
+        <div class="goal-milestones">
+          <div class="milestone done">🎉 25% reached</div>
+          <div class="milestone done">🌟 ₹10K saved</div>
+          <div class="milestone pending">50% →</div>
+          <div class="milestone pending">Almost there →</div>
+        </div>
+      </div>
+
+      <!-- Goal 2 -->
+      <div class="goal-card">
+        <div class="goal-card-top">
+          <div class="goal-emoji">💻</div>
+          <div>
+            <div class="goal-name">New Laptop</div>
+            <div class="goal-sub">No deadline set</div>
+          </div>
+        </div>
+        <div class="goal-amounts">
+          <div>
+            <div class="label" style="margin-bottom:3px">Saved</div>
+            <div class="goal-saved">₹4,500</div>
+          </div>
+          <div style="text-align:right">
+            <div class="label" style="margin-bottom:3px">Target</div>
+            <div style="font-family:'DM Serif Display',serif;font-size:20px;color:var(--text-2)">₹65,000</div>
+          </div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:7%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px">
+          <div style="font-size:12px;color:var(--text-2)">7% complete</div>
+          <div style="font-size:12px;font-weight:600;color:var(--teal)">₹60,500 to go</div>
+        </div>
+        <div class="goal-milestones">
+          <div class="milestone pending">25% →</div>
+          <div class="milestone pending">50% →</div>
+          <div class="milestone pending">Goal reached →</div>
+        </div>
+      </div>
+
+      <!-- Insight nudge on Goals (smart, specific) -->
+      <div class="insight-card" style="margin-bottom:12px">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--teal-dark);margin-bottom:4px">💡 Smart Nudge</div>
+        <div style="font-size:13px;font-weight:500;color:var(--teal-dark)">Save ₹1,500 less on food this month and you'll hit your Goa goal 8 days early.</div>
+      </div>
+
+      <!-- NEW: Low-engagement empty state (shown when no check-in done) -->
+      <div class="empty-state-inline">
+        <div class="ei-icon">📅</div>
+        <div class="ei-title">You haven't checked in this week</div>
+        <div class="ei-body">A 10-second reflection helps you stay on track with your goals.</div>
+        <button class="btn-primary" style="margin-top:12px;font-size:13px;padding:11px" onclick="showScreen('checkin')">Start weekly check-in →</button>
+      </div>
+
+      <button class="btn-ghost" onclick="openAddGoal()">+ Set a new goal</button>
+      <div style="height:16px"></div>
+    </div>
+
+    <button class="fab" onclick="openAddExpense()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="switchTab(this,'home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="switchTab(this,'activity')">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Activity</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item active" onclick="switchTab(this,'goals')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Goals</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="switchTab(this,'insights')">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Insights</span><div class="nav-dot"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  SCREEN 4: INSIGHTS                           -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-insights" class="screen">
+    <div class="app-header">
+      <div class="app-header-logo">My <span>Money</span></div>
+      <div class="app-header-profile">
+        <div style="text-align:right">
+          <div class="app-header-name">Rohan Sharma</div>
+          <div class="app-header-sub">Junior Marketing Exec</div>
+        </div>
+        <div class="header-avatar">R</div>
+      </div>
+    </div>
+
+    <div class="screen-body" style="padding-top:12px">
+
+      <!-- Money Score -->
+      <div class="card insight-header">
+        <div class="money-score-display">
+          <div class="score-ring">
+            <svg width="110" height="110" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="46" fill="none" stroke="var(--border)" stroke-width="8"/>
+              <circle cx="55" cy="55" r="46" fill="none" stroke="var(--teal)" stroke-width="8"
+                stroke-dasharray="289" stroke-dashoffset="87" stroke-linecap="round"/>
+            </svg>
+            <div class="score-number">72</div>
+          </div>
+          <div class="score-meta">
+            <strong>Money Score</strong>
+            <p>You're doing well. Reduce weekend food spend to improve this week.</p>
+            <div style="display:flex;gap:6px;margin-top:10px">
+              <div class="tag tag-green">↑ +6 vs last week</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW: Skeleton loader state (shown during data load) — hidden by default, visible with JS -->
+      <div id="skeleton-insights" style="display:none">
+        <div class="skeleton-block">
+          <div class="skeleton skeleton-line wide" style="margin-bottom:12px"></div>
+          <div class="skeleton skeleton-bar wide" style="margin-bottom:8px"></div>
+          <div class="skeleton skeleton-bar wide" style="margin-bottom:8px"></div>
+          <div class="skeleton skeleton-bar mid"></div>
+        </div>
+      </div>
+
+      <!-- Daily spending chart -->
+      <div class="card">
+        <div class="section-header">
+          <div class="label">Daily Spending · This Week</div>
+        </div>
+        <div class="chart-bar-wrap" id="barChart">
+          <!-- filled via JS -->
+        </div>
+      </div>
+
+      <!-- Behavioral observations -->
+      <div style="margin-bottom:8px">
+        <div class="label" style="margin-bottom:10px;padding:0 2px">Behavioral Patterns</div>
+        <div class="insight-card">
+          <div style="font-size:13px;font-weight:500;color:var(--teal-dark)">📅 You overspend on <strong>weekends</strong> — 2.4× your weekday average.</div>
+        </div>
+        <div class="insight-card amber">
+          <div style="font-size:13px;font-weight:500;color:#8B5A2B">🔔 <strong>Subscriptions</strong> are 18% of your monthly spend.</div>
+        </div>
+        <div class="insight-card">
+          <div style="font-size:13px;font-weight:500;color:var(--teal-dark)">🍔 <strong>Food & Dining</strong> is your biggest category for the 3rd month in a row.</div>
+        </div>
+      </div>
+
+      <!-- Category Breakdown -->
+      <div class="card">
+        <div class="label" style="margin-bottom:14px">Spending Breakdown</div>
+        <div class="cat-breakdown">
+          <div class="cat-row">
+            <div class="cat-row-icon" style="background:#FEF3E8">🍔</div>
+            <div class="cat-row-info">
+              <div class="cat-row-name">Food & Dining</div>
+              <div class="cat-row-bar"><div class="cat-row-fill" style="width:78%;background:var(--amber)"></div></div>
+            </div>
+            <div class="cat-row-amt">₹7,800</div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-row-icon" style="background:#EEF2FF">🚌</div>
+            <div class="cat-row-info">
+              <div class="cat-row-name">Travel</div>
+              <div class="cat-row-bar"><div class="cat-row-fill" style="width:45%;background:var(--teal)"></div></div>
+            </div>
+            <div class="cat-row-amt">₹4,500</div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-row-icon" style="background:#F5F3FF">🛍</div>
+            <div class="cat-row-info">
+              <div class="cat-row-name">Shopping</div>
+              <div class="cat-row-bar"><div class="cat-row-fill" style="width:38%;background:#A78BFA"></div></div>
+            </div>
+            <div class="cat-row-amt">₹3,800</div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-row-icon" style="background:#EFF6FF">📱</div>
+            <div class="cat-row-info">
+              <div class="cat-row-name">Subscriptions</div>
+              <div class="cat-row-bar"><div class="cat-row-fill" style="width:20%;background:#60A5FA"></div></div>
+            </div>
+            <div class="cat-row-amt">₹1,980</div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-row-icon" style="background:var(--bg)">🏠</div>
+            <div class="cat-row-info">
+              <div class="cat-row-name">Rent & Bills</div>
+              <div class="cat-row-bar"><div class="cat-row-fill" style="width:21%;background:#6B7280"></div></div>
+            </div>
+            <div class="cat-row-amt">₹2,100</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW: Monthly Progress Story -->
+      <div class="story-card">
+        <div class="story-month">March 2025 · Monthly Story</div>
+        <div class="story-headline">You saved ₹1,400 more than February. That's your best month yet.</div>
+        <div class="story-stats">
+          <div>
+            <div class="story-stat-label">Saved</div>
+            <div class="story-stat-val">₹6,200</div>
+          </div>
+          <div>
+            <div class="story-stat-label">Vs last month</div>
+            <div class="story-stat-val">+₹1,400</div>
+          </div>
+          <div>
+            <div class="story-stat-label">Score</div>
+            <div class="story-stat-val">72 / 100</div>
+          </div>
+        </div>
+        <button class="story-share-btn" onclick="showToast('Story copied! Share it 📤')">
+          📤 Share story
+        </button>
+      </div>
+
+      <div style="height:16px"></div>
+    </div>
+
+    <button class="fab" onclick="openAddExpense()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="switchTab(this,'home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="switchTab(this,'activity')">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Activity</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="switchTab(this,'goals')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Goals</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-item active" onclick="switchTab(this,'insights')">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Insights</span><div class="nav-dot"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  SCREEN 5: WEEKLY CHECK-IN                    -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-checkin" class="screen">
+    <div class="screen-header">
+      <button onclick="showScreen('home')" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-2)">←</button>
+      <div class="screen-title" style="font-size:18px">Weekly Check-in</div>
+      <div style="width:24px"></div>
+    </div>
+
+    <div class="checkin-flow">
+      <!-- Progress -->
+      <div class="checkin-progress">
+        <div class="checkin-prog-bar done" id="cp1"></div>
+        <div class="checkin-prog-bar" id="cp2"></div>
+        <div class="checkin-prog-bar" id="cp3"></div>
+      </div>
+
+      <!-- Step 1: Summary -->
+      <div id="ci-step1">
+        <div class="label" style="margin-bottom:6px">Apr 1 – Apr 5, 2025</div>
+        <div class="h2" style="margin-bottom:20px">Here's your week at a glance</div>
+
+        <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="label" style="margin-bottom:4px">Total Spent</div>
+            <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--text-1)">₹3,200</div>
+          </div>
+          <div class="tag tag-amber">Over by ₹450</div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="section-header" style="margin-bottom:10px">
+            <div class="label">Top categories this week</div>
+          </div>
+          <div class="cat-row" style="padding:6px 0;border-bottom:1px solid var(--border)">
+            <div style="font-size:18px">🍔</div>
+            <div style="flex:1;margin-left:10px;font-size:13px;font-weight:500">Food & Dining</div>
+            <div style="font-size:13px;font-weight:600;color:var(--amber)">₹1,480 ↑</div>
+          </div>
+          <div class="cat-row" style="padding:6px 0">
+            <div style="font-size:18px">🚌</div>
+            <div style="flex:1;margin-left:10px;font-size:13px;font-weight:500">Travel</div>
+            <div style="font-size:13px;font-weight:600">₹890</div>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="ciNext(2)">Next →</button>
+      </div>
+
+      <!-- Step 2: Reflection -->
+      <div id="ci-step2" style="display:none">
+        <div class="label" style="margin-bottom:8px">Reflection</div>
+        <div class="h2" style="margin-bottom:6px">Did you overspend this week?</div>
+        <div class="body-sm" style="margin-bottom:24px">Be honest — this is just for you.</div>
+
+        <div class="emoji-options">
+          <div class="emoji-opt selected" id="emo-yes" onclick="selectEmo('yes')">
+            😬
+            <span>Yes</span>
+          </div>
+          <div class="emoji-opt" id="emo-kinda" onclick="selectEmo('kinda')">
+            🤔
+            <span>Kinda</span>
+          </div>
+          <div class="emoji-opt" id="emo-no" onclick="selectEmo('no')">
+            😊
+            <span>Nope!</span>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--bg);box-shadow:none;border:1.5px solid var(--border);margin-bottom:20px">
+          <div class="label" style="margin-bottom:8px">What would you change?</div>
+          <textarea class="input-field" rows="3" placeholder="e.g. I'll cook more at home this week..." style="resize:none;font-size:13px"></textarea>
+        </div>
+
+        <button class="btn-primary" onclick="ciNext(3)">See my suggestion →</button>
+      </div>
+
+      <!-- Step 3: Result -->
+      <div id="ci-step3" style="display:none">
+        <div class="label" style="margin-bottom:8px">Your nudge for next week</div>
+        <div class="h2" style="margin-bottom:20px">Small change. Big impact.</div>
+
+        <div class="suggestion-card" style="margin-bottom:16px">
+          <div class="s-icon">🍱</div>
+          <strong>Cook 2 meals at home this week</strong>
+          <p>You spent ₹1,480 on food. Cooking twice at home could save you ₹400–600 without much effort.</p>
+        </div>
+
+        <div class="score-ring" style="margin-bottom:16px">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle cx="55" cy="55" r="46" fill="none" stroke="var(--border)" stroke-width="8"/>
+            <circle cx="55" cy="55" r="46" fill="none" stroke="var(--teal)" stroke-width="8"
+              stroke-dasharray="289" stroke-dashoffset="87" stroke-linecap="round"/>
+          </svg>
+          <div class="score-number">72</div>
+        </div>
+        <div style="text-align:center;font-size:13px;color:var(--text-2);margin-bottom:24px">Your Money Score this week</div>
+
+        <button class="btn-primary" onclick="showScreen('home');showToast('Check-in complete! See you next week.')">Done ✓</button>
+      </div>
+
+      <!-- NEW: Insufficient data state for check-in -->
+      <div id="ci-no-data" style="display:none">
+        <div class="checkin-no-data">
+          <div class="cnd-icon">📉</div>
+          <div class="cnd-title">Not enough data this week</div>
+          <div class="cnd-body">Track at least a few expenses to get a meaningful reflection. Keep logging and try again!</div>
+          <button class="btn-ghost" style="margin-top:20px" onclick="openAddExpense()">Add an expense now</button>
+          <button class="btn-primary" style="margin-top:10px" onclick="showScreen('home')">Come back next week</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  NEW SCREEN: SPEND SIMULATOR                  -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-simulator" class="screen">
+    <div class="screen-header" style="background:var(--surface);border-bottom:1px solid var(--border)">
+      <button onclick="showScreen('home')" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-2)">←</button>
+      <div class="screen-title" style="font-size:18px">Spend Simulator</div>
+      <div style="width:24px"></div>
+    </div>
+
+    <div class="simulator-hero">
+      <div style="position:relative;z-index:1">
+        <div class="sim-label">Before you spend</div>
+        <div class="sim-question">What happens if I spend this?</div>
+        <div class="sim-amount-row">
+          <span class="sim-rupee">₹</span>
+          <input class="sim-input" type="number" placeholder="0" id="simAmount" oninput="runSimulator()" inputmode="numeric">
+        </div>
+      </div>
+    </div>
+
+    <div class="sim-body">
+
+      <!-- Default state (no amount) -->
+      <div id="sim-default">
+        <div class="empty-state-inline" style="margin-top:8px">
+          <div class="ei-icon">🧮</div>
+          <div class="ei-title">Enter an amount above</div>
+          <div class="ei-body">See instantly if this purchase is safe, a stretch, or over your weekly limit.</div>
+        </div>
+      </div>
+
+      <!-- Result (filled by JS) -->
+      <div id="sim-result" style="display:none">
+        <div id="sim-status-card" class="sim-result-card safe">
+          <div class="sim-status-icon" id="sim-status-icon">✅</div>
+          <div class="sim-status-title" id="sim-status-title">You're good to go</div>
+          <div class="sim-status-body" id="sim-status-body">This spend is within your weekly budget.</div>
+        </div>
+
+        <div class="sim-cat-warning" id="sim-cat-warn" style="display:none">
+          <div class="scw-icon">🍔</div>
+          <div class="scw-text" id="sim-cat-text">Food & Dining is already high this week (₹1,480 / ₹1,500 limit)</div>
+        </div>
+
+        <div class="sim-breakdown-card">
+          <div class="label" style="margin-bottom:12px">Budget impact</div>
+          <div class="sim-breakdown-row">
+            <div class="sim-breakdown-label">Weekly budget</div>
+            <div class="sim-breakdown-val">₹8,750</div>
+          </div>
+          <div class="sim-breakdown-row">
+            <div class="sim-breakdown-label">Spent so far</div>
+            <div class="sim-breakdown-val">₹3,200</div>
+          </div>
+          <div class="sim-breakdown-row">
+            <div class="sim-breakdown-label">This spend</div>
+            <div class="sim-breakdown-val" id="sim-this-spend">−₹0</div>
+          </div>
+          <div class="sim-breakdown-row">
+            <div class="sim-breakdown-label">Remaining after</div>
+            <div class="sim-breakdown-val highlight" id="sim-remaining">₹5,550</div>
+          </div>
+        </div>
+
+        <button class="btn-primary sim-add-btn" onclick="addFromSimulator()">Add this expense →</button>
+        <button class="btn-ghost" style="margin-top:8px" onclick="clearSimulator()">Try another amount</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  NEW SCREEN: OFFLINE / ERROR STATE            -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-offline" class="screen">
+    <div class="screen-header">
+      <button onclick="showScreen('home')" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-2)">←</button>
+      <div class="screen-title" style="font-size:18px">Connection Error</div>
+      <div style="width:24px"></div>
+    </div>
+    <div class="error-screen">
+      <div class="err-icon">📡</div>
+      <div class="err-title">Unable to sync data</div>
+      <div class="err-body">We couldn't fetch your latest transactions. Check your connection and try again — your existing data is safe.</div>
+      <button class="btn-primary err-retry" onclick="showToast('Retrying…');setTimeout(()=>showScreen(\'home\'),1200)">Try again</button>
+      <button class="btn-ghost err-manual" onclick="showScreen('home')">Continue with cached data</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  NEW SCREEN: SALARY SPLIT VIEW (POST-ONBOARD) -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-split" class="screen">
+    <div class="screen-header">
+      <button onclick="showScreen('home')" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-2)">←</button>
+      <div class="screen-title" style="font-size:18px">Income Split</div>
+      <div style="width:24px"></div>
+    </div>
+    <div class="split-screen-body">
+      <div style="font-size:13px;color:var(--text-2);margin-bottom:16px">Based on ₹35,000/month · adjust anytime</div>
+
+      <div class="split-summary-row">
+        <div class="split-summary-item">
+          <div class="split-summary-emoji">🏠</div>
+          <div class="split-summary-label">Needs</div>
+          <div class="split-summary-val">₹17,500</div>
+          <div class="split-summary-pct">50%</div>
+        </div>
+        <div class="split-summary-item">
+          <div class="split-summary-emoji">☕</div>
+          <div class="split-summary-label">Wants</div>
+          <div class="split-summary-val">₹10,500</div>
+          <div class="split-summary-pct">30%</div>
+        </div>
+        <div class="split-summary-item">
+          <div class="split-summary-emoji">🏦</div>
+          <div class="split-summary-label">Savings</div>
+          <div class="split-summary-val">₹7,000</div>
+          <div class="split-summary-pct">20%</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:8px">
+        <div class="label" style="margin-bottom:12px">Your weekly budget</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--teal)">₹2,442</div>
+            <div style="font-size:12px;color:var(--text-2);margin-top:3px">Wants ÷ 4.3 weeks</div>
+          </div>
+          <div class="tag tag-teal">Per week</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label" style="margin-bottom:14px">Adjust your split</div>
+        <div class="split-sliders">
+          <div class="split-row">
+            <div class="split-row-top">
+              <span class="split-label">🏠 Needs</span>
+              <span class="split-pct">50%</span>
+            </div>
+            <input type="range" class="split-slider" min="20" max="80" value="50">
+          </div>
+          <div class="split-row">
+            <div class="split-row-top">
+              <span class="split-label">☕ Wants</span>
+              <span class="split-pct">30%</span>
+            </div>
+            <input type="range" class="split-slider" min="10" max="60" value="30">
+          </div>
+          <div class="split-row">
+            <div class="split-row-top">
+              <span class="split-label">🏦 Savings</span>
+              <span class="split-pct">20%</span>
+            </div>
+            <input type="range" class="split-slider" min="5" max="50" value="20">
+          </div>
+        </div>
+        <button class="btn-primary" style="margin-top:12px" onclick="showToast('Split updated ✓');showScreen('home')">Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  MODAL: ADD EXPENSE                           -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-add-expense" onclick="closeModalOnOverlay(event,'modal-add-expense')">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div style="font-family:'DM Serif Display',serif;font-size:20px;color:var(--text-1);margin-bottom:20px">Add Expense</div>
+
+      <div style="text-align:center;margin-bottom:12px">
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:8px">Amount (₹)</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:4px">
+          <span style="font-size:28px;font-weight:600;color:var(--text-2)">₹</span>
+          <input class="input-field amount-input" type="number" placeholder="0" id="expenseAmount" oninput="updateSpendImpact()" style="width:160px">
+        </div>
+      </div>
+
+      <!-- NEW: Real-time spend impact preview -->
+      <div class="spend-impact" id="spend-impact">
+        <div class="spend-impact-row">
+          <span class="spend-impact-label">Weekly budget remaining</span>
+          <span class="spend-impact-val" id="si-remaining">₹5,550</span>
+        </div>
+        <div class="spend-impact-divider"></div>
+        <div class="spend-impact-row">
+          <span class="spend-impact-label">After this spend</span>
+          <span class="spend-impact-val safe" id="si-after">₹5,550</span>
+        </div>
+        <div class="spend-impact-row" id="si-warning-row" style="display:none">
+          <span class="spend-impact-label" style="color:var(--amber)">⚠️ Food already high this week</span>
+          <span></span>
+        </div>
+      </div>
+
+      <div class="input-wrap">
+        <label class="input-label">Category</label>
+        <div class="cat-grid">
+          <div class="cat-chip selected" onclick="selectCat(this)">
+            <div class="cat-icon">🍔</div> Food & Dining
+          </div>
+          <div class="cat-chip" onclick="selectCat(this)">
+            <div class="cat-icon">🚌</div> Travel
+          </div>
+          <div class="cat-chip" onclick="selectCat(this)">
+            <div class="cat-icon">🛍</div> Shopping
+          </div>
+          <div class="cat-chip" onclick="selectCat(this)">
+            <div class="cat-icon">📱</div> Subscriptions
+          </div>
+          <div class="cat-chip" onclick="selectCat(this)">
+            <div class="cat-icon">🏠</div> Rent & Bills
+          </div>
+          <div class="cat-chip" onclick="selectCat(this)">
+            <div class="cat-icon">⚡</div> Others
+          </div>
+        </div>
+      </div>
+
+      <div class="input-wrap">
+        <label class="input-label">Note (optional)</label>
+        <input class="input-field" type="text" placeholder="What was this for?">
+      </div>
+
+      <button class="btn-primary" onclick="saveExpense()">Save Expense</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  MODAL: ADD GOAL                              -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-add-goal" onclick="closeModalOnOverlay(event,'modal-add-goal')">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div style="font-family:'DM Serif Display',serif;font-size:20px;color:var(--text-1);margin-bottom:20px">New Goal</div>
+
+      <div class="input-wrap">
+        <label class="input-label">Goal Name</label>
+        <input class="input-field" type="text" placeholder="e.g. Goa Trip, Emergency Fund…">
+      </div>
+
+      <div class="input-wrap">
+        <label class="input-label">Target Amount (₹)</label>
+        <input class="input-field" type="number" placeholder="e.g. 30,000">
+      </div>
+
+      <div class="input-wrap">
+        <label class="input-label">Target Date (optional)</label>
+        <input class="input-field" type="date">
+      </div>
+
+      <div class="input-wrap">
+        <label class="input-label">Pick an emoji</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div style="cursor:pointer;font-size:24px;padding:8px;border-radius:10px;border:1.5px solid var(--border)" onclick="pickEmoji(this,'✈️')">✈️</div>
+          <div style="cursor:pointer;font-size:24px;padding:8px;border-radius:10px;border:1.5px solid var(--border)" onclick="pickEmoji(this,'💻')">💻</div>
+          <div style="cursor:pointer;font-size:24px;padding:8px;border-radius:10px;border:1.5px solid var(--border)" onclick="pickEmoji(this,'🏠')">🏠</div>
+          <div style="cursor:pointer;font-size:24px;padding:8px;border-radius:10px;border:1.5px solid var(--border)" onclick="pickEmoji(this,'🚗')">🚗</div>
+          <div style="cursor:pointer;font-size:24px;padding:8px;border-radius:10px;border:1.5px solid var(--border)" onclick="pickEmoji(this,'💍')">💍</div>
+          <div style="cursor:pointer;font-size:24px;padding:8px;border-radius:10px;border:1.5px solid var(--border)" onclick="pickEmoji(this,'🎓')">🎓</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" style="margin-top:8px" onclick="saveGoal()">Create Goal</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- ─── JS ──────────────────────────────────────────────────── -->
+<script>
+/* ── Screen routing ── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + id);
+  if (el) el.classList.add('active');
+  if (id === 'insights') renderBarChart();
+}
+
+function switchTab(btn, id) {
+  showScreen(id);
+  const nav = btn.closest('.bottom-nav');
+  nav.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ── Onboarding ── */
+let currentStep = 1;
+function nextStep(n) {
+  document.getElementById('step' + currentStep).classList.remove('active');
+  document.getElementById('step' + n).classList.add('active');
+  currentStep = n;
+  const dots = document.querySelectorAll('#stepDots .step-dot');
+  dots.forEach((d, i) => d.classList.toggle('active', i === n - 1));
+}
+function setIncome(v) {
+  document.getElementById('incomeInput').value = v;
+  updateSplitPreview();
+}
+function selectGoal(el) {
+  document.querySelectorAll('.goal-option').forEach(g => g.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+/* ── Salary Split (Onboarding Step 2) ── */
+function syncSliders(changed) {
+  const n = parseInt(document.getElementById('slider-needs').value);
+  const w = parseInt(document.getElementById('slider-wants').value);
+  const s = parseInt(document.getElementById('slider-savings').value);
+  const total = n + w + s;
+
+  // Show raw percentages (sum may not be 100 — that's fine for demo)
+  document.getElementById('needs-pct').textContent = Math.round(n * 100 / total) + '%';
+  document.getElementById('wants-pct').textContent = Math.round(w * 100 / total) + '%';
+  document.getElementById('savings-pct').textContent = Math.round(s * 100 / total) + '%';
+  updateSplitPreview();
+}
+function updateSplitPreview() {
+  const income = parseInt(document.getElementById('incomeInput').value) || 35000;
+  const wantsPct = parseInt(document.getElementById('slider-wants').value) || 30;
+  const needsPct = parseInt(document.getElementById('slider-needs').value) || 50;
+  const total = needsPct + wantsPct + (parseInt(document.getElementById('slider-savings').value) || 20);
+  const wantsAmt = income * (wantsPct / total);
+  const weekly = Math.round(wantsAmt / 4.3);
+  const el = document.getElementById('weekly-budget-preview');
+  if (el) el.textContent = '₹' + weekly.toLocaleString('en-IN');
+}
+
+/* ── Nudge dismiss ── */
+function dismissNudge() {
+  const n = document.getElementById('nudge-home');
+  if (n) { n.style.opacity = '0'; n.style.transform = 'translateY(-8px)'; setTimeout(() => n.style.display = 'none', 300); }
+}
+
+/* ── Duplicate warning dismiss ── */
+function dismissDuplicate() {
+  const d = document.getElementById('dup-warn');
+  if (d) { d.style.display = 'none'; showToast('Got it!'); }
+}
+
+/* ── Add Expense modal ── */
+function openAddExpense() {
+  document.getElementById('modal-add-expense').classList.add('open');
+}
+function closeModalOnOverlay(e, id) {
+  if (e.target === e.currentTarget) document.getElementById(id).classList.remove('open');
+}
+function selectCat(el) {
+  el.closest('.cat-grid').querySelectorAll('.cat-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+/* ── NEW: Real-time spend impact in Add Expense ── */
+function updateSpendImpact() {
+  const amt = parseInt(document.getElementById('expenseAmount').value) || 0;
+  const remaining = 5550;
+  const afterSpend = remaining - amt;
+  const impact = document.getElementById('spend-impact');
+  const siAfter = document.getElementById('si-after');
+  const siRemaining = document.getElementById('si-remaining');
+  const warnRow = document.getElementById('si-warning-row');
+
+  if (amt > 0) {
+    impact.classList.add('show');
+    siRemaining.textContent = '₹' + remaining.toLocaleString('en-IN');
+    siAfter.textContent = '₹' + Math.max(0, afterSpend).toLocaleString('en-IN');
+
+    siAfter.className = 'spend-impact-val';
+    if (afterSpend > 2000) siAfter.classList.add('safe');
+    else if (afterSpend > 0) siAfter.classList.add('caution');
+    else siAfter.classList.add('over');
+
+    // Show food warning if food category selected and amount > 300
+    const selCat = document.querySelector('#modal-add-expense .cat-chip.selected');
+    warnRow.style.display = (selCat && selCat.textContent.includes('Food') && amt > 300) ? 'flex' : 'none';
+  } else {
+    impact.classList.remove('show');
+  }
+}
+
+function saveExpense() {
+  const amt = document.getElementById('expenseAmount').value;
+  document.getElementById('modal-add-expense').classList.remove('open');
+  document.getElementById('expenseAmount').value = '';
+  document.getElementById('spend-impact').classList.remove('show');
+  showToast(amt ? `₹${amt} saved ✓` : 'Expense saved ✓');
+}
+
+/* ── Add Goal modal ── */
+function openAddGoal() {
+  document.getElementById('modal-add-goal').classList.add('open');
+}
+function pickEmoji(el, emoji) {
+  document.querySelectorAll('[onclick^="pickEmoji"]').forEach(e => e.style.borderColor = 'var(--border)');
+  el.style.borderColor = 'var(--teal)';
+}
+function saveGoal() {
+  document.getElementById('modal-add-goal').classList.remove('open');
+  showToast('Goal created! 🎯');
+}
+
+/* ── Check-in flow ── */
+function ciNext(step) {
+  document.querySelectorAll('[id^="ci-step"]').forEach(s => s.style.display = 'none');
+  document.getElementById('ci-step' + step).style.display = 'block';
+  const bars = document.querySelectorAll('.checkin-prog-bar');
+  for (let i = 0; i < step; i++) bars[i] && bars[i].classList.add('done');
+}
+function selectEmo(key) {
+  document.querySelectorAll('.emoji-opt').forEach(e => e.classList.remove('selected'));
+  document.getElementById('emo-' + key).classList.add('selected');
+}
+
+/* ── NEW: Spend Simulator ── */
+function runSimulator() {
+  const amt = parseInt(document.getElementById('simAmount').value) || 0;
+  const weeklyBudget = 8750;
+  const spent = 3200;
+  const remaining = weeklyBudget - spent;
+  const afterSpend = remaining - amt;
+
+  const defaultEl = document.getElementById('sim-default');
+  const resultEl = document.getElementById('sim-result');
+
+  if (!amt || amt <= 0) {
+    defaultEl.style.display = 'block';
+    resultEl.style.display = 'none';
+    return;
+  }
+
+  defaultEl.style.display = 'none';
+  resultEl.style.display = 'block';
+
+  const card = document.getElementById('sim-status-card');
+  const icon = document.getElementById('sim-status-icon');
+  const title = document.getElementById('sim-status-title');
+  const body = document.getElementById('sim-status-body');
+  const catWarn = document.getElementById('sim-cat-warn');
+  const simThis = document.getElementById('sim-this-spend');
+  const simRem = document.getElementById('sim-remaining');
+
+  simThis.textContent = '− ₹' + amt.toLocaleString('en-IN');
+  simRem.textContent = '₹' + Math.max(0, afterSpend).toLocaleString('en-IN');
+
+  card.className = 'sim-result-card';
+  if (afterSpend > 2000) {
+    card.classList.add('safe');
+    icon.textContent = '✅';
+    title.textContent = "You're good to go";
+    body.textContent = `This leaves ₹${afterSpend.toLocaleString('en-IN')} for the rest of the week. No problem here.`;
+  } else if (afterSpend > 0) {
+    card.classList.add('caution');
+    icon.textContent = '⚠️';
+    title.textContent = 'Proceed with caution';
+    body.textContent = `Only ₹${afterSpend.toLocaleString('en-IN')} would remain for the week. It's possible, but you're cutting it close.`;
+  } else {
+    card.classList.add('over');
+    icon.textContent = '🚫';
+    title.textContent = 'Over your weekly budget';
+    body.textContent = `This would put you ₹${Math.abs(afterSpend).toLocaleString('en-IN')} over your weekly limit. Consider waiting or reducing.`;
+  }
+
+  catWarn.style.display = amt > 400 ? 'flex' : 'none';
+}
+
+function addFromSimulator() {
+  const amt = document.getElementById('simAmount').value;
+  showToast(amt ? `₹${amt} added ✓` : 'Added ✓');
+  showScreen('home');
+}
+
+function clearSimulator() {
+  document.getElementById('simAmount').value = '';
+  runSimulator();
+}
+
+/* ── Toast ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ── Bar Chart (Insights) ── */
+function renderBarChart() {
+  const data = [
+    { day: 'Mon', amt: 320, color: 'var(--teal)' },
+    { day: 'Tue', amt: 180, color: 'var(--teal)' },
+    { day: 'Wed', amt: 650, color: 'var(--amber)' },
+    { day: 'Thu', amt: 420, color: 'var(--teal)' },
+    { day: 'Fri', amt: 890, color: 'var(--amber)' },
+    { day: 'Sat', amt: 1200, color: 'var(--red)' },
+    { day: 'Sun', amt: 540, color: 'var(--teal)' },
+  ];
+  const max = Math.max(...data.map(d => d.amt));
+  const wrap = document.getElementById('barChart');
+  if (!wrap || wrap.dataset.rendered) return;
+  wrap.dataset.rendered = '1';
+  wrap.innerHTML = data.map(d => {
+    const pct = Math.round((d.amt / max) * 72);
+    return `<div class="chart-bar-col">
+      <div class="chart-bar" style="height:${pct}px;background:${d.color};opacity:0.85"></div>
+      <div class="chart-bar-day">${d.day}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ── Filter chips (Activity) ── */
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('filter-chip')) {
+    e.target.closest('.filter-row').querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+});
+
+/* ── Init ── */
+updateSplitPreview();
+</script>
+</body>
+</html>
